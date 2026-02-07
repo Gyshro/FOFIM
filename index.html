@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Experiência</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+background:#000;
+font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+overflow:hidden;
+}
+
+/* BOTÕES */
+
+.container{
+width:100vw;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+button{
+padding:18px 32px;
+font-size:20px;
+border-radius:14px;
+border:none;
+background:white;
+cursor:pointer;
+}
+
+/* VIDEOS */
+
+video{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+/* SLIDES */
+
+#slides{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+display:none;
+}
+
+/* CADA SLIDE */
+
+.slide{
+position:absolute;
+width:100%;
+height:100%;
+opacity:0;
+transition:opacity .6s ease;
+}
+
+.slide.active{
+opacity:1;
+}
+
+/* IMAGEM */
+
+.slide img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+/* TEXTO BONITO (SEM BUG PRETO) */
+
+.text-box{
+
+position:absolute;
+left:50%;
+bottom:12%;
+
+transform:translateX(-50%);
+
+width:88%;
+max-width:700px;
+
+padding:22px;
+
+border-radius:18px;
+
+/* NOVO FUNDO */
+background:rgba(0,0,0,0.65);
+
+/* sombra elegante */
+box-shadow:0 20px 60px rgba(0,0,0,.6);
+
+color:white;
+font-size:clamp(18px,4vw,26px);
+line-height:1.6;
+text-align:center;
+}
+
+/* SETAS */
+
+.arrows{
+position:fixed;
+bottom:40px;
+width:100%;
+display:none;
+justify-content:space-between;
+padding:0 20px;
+}
+
+.arrow{
+width:60px;
+height:60px;
+border-radius:50%;
+background:rgba(0,0,0,.45);
+color:white;
+font-size:32px;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* ESCONDER */
+
+.hidden{
+display:none;
+}
+
+</style>
+</head>
+<body>
+
+
+<!-- BOTÃO -->
+<div class="container" id="startScreen">
+<button onclick="startVideo()">o que é isso?</button>
+</div>
+
+<!-- VIDEO 1 -->
+<video id="introVideo" playsinline class="hidden">
+<source src="VIDEO-INTRO.mp4">
+</video>
+
+<!-- BOTÃO ... -->
+<div class="container hidden" id="dotsScreen">
+<button onclick="startSlides()">...</button>
+</div>
+
+<!-- VIDEO 2 -->
+<video id="slideVideo" playsinline class="hidden">
+<source src="VIDEO-SLIDES.mp4">
+</video>
+
+<audio id="music" loop>
+<source src="MUSICA.mp3">
+</audio>
+
+<div id="slides"></div>
+
+<div class="arrows" id="arrows">
+<div class="arrow" onclick="prevSlide()">←</div>
+<div class="arrow" onclick="nextSlide()">→</div>
+</div>
+
+<script>
+
+
+const slidesData = [
+
+{
+img:"img1.jpg",
+text:`É de se cair de cabeça, e até mesmo ficar com a cabeça oca por ter mergulhado de uma vez na superfície do seu universo abundante de quebras de expectativas.`
+},
+
+{
+img:"img2.jpg",
+text:`E por falar em expectativas, você supera cada uma delas dia após dia com uma naturalidade que confunde quem tenta entender como algo tão grandioso pode parecer tão leve.`
+},
+
+{
+img:"img3.png",
+text:`Tem alguma coisa no seu jeito que desmonta previsões, redesenha caminhos e transforma o comum em algo raro.`
+},
+
+{
+img:"img4.png",
+text:`Essa sua capacidade de ser profundidade e leveza ao mesmo tempo faz tudo ao redor ganhar outro significado.`
+},
+
+{
+img:"img5.jpg",
+text:`Se cair no seu universo foi um risco, então que seja daqueles que a gente aceita sem pensar duas vezes.`
+},
+
+{
+img:"img6.jpg",
+text:`Perceber você é entender que certas experiências não foram feitas para caber em palavras.`
+},
+
+{
+img:"img7.jpg",
+text:`E se for para continuar caindo, que seja assim, sem medo da altura.`
+}
+
+];
+
+let current = 0;
+
+
+/* VIDEO 1 */
+
+function startVideo(){
+
+startScreen.classList.add("hidden");
+
+introVideo.classList.remove("hidden");
+introVideo.play();
+
+introVideo.onended = () => {
+introVideo.style.display="none";
+dotsScreen.classList.remove("hidden");
+}
+
+}
+
+
+/* VIDEO 2 */
+
+function startSlides(){
+
+dotsScreen.classList.add("hidden");
+
+slideVideo.classList.remove("hidden");
+slideVideo.play();
+
+slideVideo.onended = () => {
+
+slideVideo.style.display="none";
+
+createSlides();
+
+slides.style.display="block";
+arrows.style.display="flex";
+
+music.play().catch(()=>{});
+
+showSlide(0);
+
+}
+
+}
+
+
+/* CRIA SLIDES */
+
+function createSlides(){
+
+slides.innerHTML="";
+
+slidesData.forEach((slide,i)=>{
+
+slides.innerHTML+=`
+
+<div class="slide">
+<img src="${slide.img}">
+<div class="text-box" id="text-${i}"></div>
+</div>
+
+`;
+
+});
+
+}
+
+
+/* DIGITAÇÃO SUAVE */
+
+function typeWriter(text,el){
+
+el.innerHTML="";
+let i=0;
+
+function typing(){
+
+if(i<text.length){
+el.innerHTML+=text[i];
+i++;
+setTimeout(typing,16);
+}
+
+}
+
+typing();
+
+}
+
+
+/* MOSTRA */
+
+function showSlide(index){
+
+const all=document.querySelectorAll(".slide");
+
+all.forEach(s=>s.classList.remove("active"));
+
+all[index].classList.add("active");
+
+typeWriter(slidesData[index].text,document.getElementById(`text-${index}`));
+
+}
+
+
+/* SETAS */
+
+function nextSlide(){
+if(current<slidesData.length-1){
+current++;
+showSlide(current);
+}
+}
+
+function prevSlide(){
+if(current>0){
+current--;
+showSlide(current);
+}
+}
+
+
+/* SWIPE */
+
+let startX=0;
+
+document.addEventListener("touchstart",e=>{
+startX=e.touches[0].clientX;
+});
+
+document.addEventListener("touchend",e=>{
+
+let endX=e.changedTouches[0].clientX;
+
+if(endX<startX-50) nextSlide();
+if(endX>startX+50) prevSlide();
+
+});
+
+</script>
+</body>
+</html>
